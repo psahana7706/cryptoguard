@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  cryptoguard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cryptoguard:latest
+    container_name: cryptoguard-surveillance
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_ENV=production
+      - LOG_LEVEL=INFO
+      - DATABASE_PATH=/app/data/storage/cryptoguard.db
+      - BINANCE_WS_ENABLED=false
+      - REPLAY_DEFAULT_ENABLED=true
+      - REPLAY_DATASET=data/raw/sample_pump_candidate_1m.csv
+      - REPLAY_SPEED=30
+    volumes:
+      - cryptoguard_data:/app/data/storage
+      - ./models/artifacts:/app/models/artifacts:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  cryptoguard_data:
+    driver: local

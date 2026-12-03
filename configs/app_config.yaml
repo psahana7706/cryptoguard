@@ -1,0 +1,107 @@
+# ==============================================================================
+# CryptoGuard Application Configuration
+# ==============================================================================
+
+app:
+  name: "CryptoGuard"
+  version: "0.1.0"
+  description: "Streaming Anomaly & Pump-and-Dump Detection Platform"
+  environment: "development"
+  debug: false
+
+# Exchange Ingestion Configuration
+ingestion:
+  exchange: "binance"
+  symbols:
+    - "BTCUSDT"
+    - "ETHUSDT"
+    - "SOLUSDT"
+    - "DOGEUSDT"
+    - "PEPEUSDT"
+  rest:
+    base_url: "https://api.binance.com"
+    klines_endpoint: "/api/v3/klines"
+    depth_endpoint: "/api/v3/depth"
+    rate_limit_per_minute: 1200
+    timeout_seconds: 10
+    retry_attempts: 3
+    retry_backoff_factor: 1.5
+  websocket:
+    base_url: "wss://stream.binance.com:9443/ws"
+    combined_stream_url: "wss://stream.binance.com:9443/stream"
+    streams:
+      - "kline_1m"
+      - "trade"
+      - "depth5@100ms"
+    heartbeat_interval_seconds: 30
+    reconnect_delay_seconds: 5
+    max_reconnect_attempts: 10
+    stale_data_timeout_seconds: 45
+  public_data:
+    base_url: "https://data.binance.vision/data/spot"
+    default_symbols:
+      - "BTCUSDT"
+      - "ETHUSDT"
+    default_interval: "1m"
+    default_start_date: "2025-01-01"
+    default_end_date: "2025-01-02"
+    raw_dir: "data/raw/binance_public"
+    processed_dir: "data/processed"
+
+
+# Event Buffer Configuration
+buffer:
+  mode: "asyncio" # options: "asyncio", "redis"
+  max_size: 10000
+  drop_policy: "drop_oldest" # options: "drop_oldest", "block", "error"
+  redis:
+    url: "redis://localhost:6379/0"
+    stream_key: "cryptoguard:market_events"
+    consumer_group: "detector_workers"
+    consumer_name: "worker_1"
+    max_len: 20000
+
+# Feature Engineering Windows
+features:
+  time_windows_minutes: [1, 5, 15, 60]
+  bollinger_window: 20
+  bollinger_std_dev: 2.0
+  rsi_period: 14
+  macd_fast: 12
+  macd_slow: 26
+  macd_signal: 9
+  volume_spike_quantile: 0.95
+  orderbook_depth_levels: 5
+  history_buffer_minutes: 180
+
+# Storage & Persistence
+storage:
+  database_url: "sqlite+aiosqlite:///data/storage/cryptoguard.db"
+  batch_size: 50
+  flush_interval_seconds: 2.0
+  clean_history_retention_days: 30
+
+# Alerting & Surveillance Thresholds
+alerts:
+  thresholds:
+    low: 40.0
+    medium: 65.0
+    high: 80.0
+    critical: 90.0
+  cooldown_seconds: 300 # 5 minutes cooldown per symbol to prevent alert storms
+  deduplication_window_seconds: 60
+  channels:
+    console: true
+    websocket: true
+    telegram: false
+    discord: false
+
+# API Server Settings
+api:
+  host: "0.0.0.0"
+  port: 8000
+  cors_origins:
+    - "http://localhost:5173"
+    - "http://127.0.0.1:5173"
+    - "http://localhost:3000"
+  websocket_broadcast_interval_ms: 1000

@@ -1,0 +1,103 @@
+# ==============================================================================
+# CryptoGuard Machine Learning Models Configuration
+# ==============================================================================
+
+# Input Feature Specifications for Models
+features:
+  numerical_features:
+    - "return_1m"
+    - "return_5m"
+    - "return_15m"
+    - "log_return_1m"
+    - "volatility_15m"
+    - "volatility_60m"
+    - "z_score_price_15m"
+    - "bollinger_pband_20m"
+    - "rsi_14m"
+    - "macd_histogram"
+    - "volume_spike_ratio_5m"
+    - "volume_zscore_15m"
+    - "trade_count_zscore_15m"
+    - "taker_buy_ratio_5m"
+    - "high_distance_60m"
+    - "minutes_since_last_anomaly"
+  scaling: "robust" # options: "robust", "standard", "minmax"
+
+# Model A: Isolation Forest (Unsupervised Baseline)
+isolation_forest:
+  enabled: true
+  n_estimators: 150
+  contamination: 0.03 # Expected 3% anomaly prior
+  max_samples: 256
+  random_state: 42
+  n_jobs: -1
+
+# Model B: Local Outlier Factor (Novelty Detection Baseline)
+local_outlier_factor:
+  enabled: true
+  n_neighbors: 25
+  contamination: 0.03
+  novelty: true # Must be true for out-of-sample inference on streaming data
+  metric: "minkowski"
+  p: 2
+
+# Model C: PyTorch LSTM Autoencoder (Temporal Sequence Reconstruction)
+lstm_autoencoder:
+  enabled: true
+  sequence_length: 30 # 30 1-minute steps per input window
+  input_dim: 16 # Matches numerical_features length
+  hidden_dims: [64, 32]
+  latent_dim: 16
+  dropout: 0.15
+  learning_rate: 0.001
+  batch_size: 64
+  epochs: 50
+  early_stopping_patience: 7
+  reconstruction_percentile_threshold: 97.5 # Threshold on normal training data error
+  device: "cpu" # Default to cpu for broad reproducibility; "cuda" if available
+  random_seed: 42
+
+# Model D: XGBoost Supervised Weak-Label Classifier
+xgboost:
+  enabled: true
+  max_depth: 5
+  learning_rate: 0.05
+  n_estimators: 200
+  subsample: 0.8
+  colsample_bytree: 0.8
+  scale_pos_weight: 12.0 # Imbalance adjustment for rare pump events
+  objective: "binary:logistic"
+  eval_metric: "aucpr"
+  decision_threshold: 0.65
+  random_state: 42
+  enable_shap: true
+
+# Model E: River ADWIN Online Drift Detection
+river_drift:
+  enabled: true
+  monitored_features:
+    - "return_5m"
+    - "volume_spike_ratio_5m"
+    - "volatility_15m"
+  delta: 0.002
+  clock: 32
+
+# Ensemble Risk Scorer Configuration
+ensemble:
+  # Base weights summing to 1.0 (re-normalized if any model is unavailable)
+  weights:
+    isolation_forest: 0.20
+    local_outlier_factor: 0.15
+    lstm_autoencoder: 0.30
+    xgboost: 0.35
+  calibration:
+    # Sigmoid scaling parameters for raw anomaly reconstruction errors
+    lstm_error_scale: 1.5
+    iforest_shift: 0.5
+    lof_shift: 1.0
+  severity_tiers:
+    normal: [0, 40]
+    low: [40, 65]
+    medium: [65, 80]
+    high: [80, 90]
+    critical: [90, 100]

@@ -1,0 +1,39 @@
+{
+  "source": "https://data.binance.vision/",
+  "source_repository": "https://github.com/binance/binance-public-data",
+  "last_updated_utc": "2026-10-22T12:42:56.303747+00:00",
+  "dataset_provenance": "ACTUAL_MARKET_OBSERVATIONS",
+  "label_provenance_note": "Raw market observations contain no ground-truth pump-and-dump annotations. Any weak labels or anomaly flags are statistical derivations or hypotheses, not definitive proof of manipulation.",
+  "datasets": {
+    "BTCUSDT": {
+      "symbol": "BTCUSDT",
+      "interval": "1m",
+      "start_date": "2025-01-01",
+      "end_date": "2025-01-02",
+      "total_candles": 2880,
+      "start_timestamp_ms": 1735689600000,
+      "end_timestamp_ms": 1735862340000,
+      "duplicates_dropped": 0,
+      "missing_intervals_count": 0,
+      "missing_candles_estimated": 0,
+      "file_path": "C:\\Users\\psaha\\.gemini\\antigravity\\scratch\\cryptoguard\\data\\processed\\btcusdt_1m.csv",
+      "sha256": "e4a98e3dfed15022de8a0eaeff60078dceaaa77ea56a13675efbf1e7011dbf8f",
+      "archive_download_count": 2
+    },
+    "ETHUSDT": {
+      "symbol": "ETHUSDT",
+      "interval": "1m",
+      "start_date": "2025-01-01",
+      "end_date": "2025-01-02",
+      "total_candles": 2880,
+      "start_timestamp_ms": 1735689600000,
+      "end_timestamp_ms": 1735862340000,
+      "duplicates_dropped": 0,
+      "missing_intervals_count": 0,
+      "missing_candles_estimated": 0,
+      "file_path": "C:\\Users\\psaha\\.gemini\\antigravity\\scratch\\cryptoguard\\data\\processed\\ethusdt_1m.csv",
+      "sha256": "fd12237372a32d30a8c2a78fe063f901c2364867e4d038e4f379f6df998fc485",
+      "archive_download_count": 2
+    }
+  }
+}
